@@ -11,6 +11,7 @@ import PlacePage from './pages/PlacePage';
 import ProfilePage from './pages/ProfilePage';
 import ForYouPage from './pages/ForYouPage.tsx';
 import './App.css';
+import ApplicationsPage from "./pages/ApplicationsPage.tsx";
 
 function AppInner() {
     const { page } = useRouter();
@@ -28,6 +29,7 @@ function AppInner() {
                 {page === 'place' && <PlacePage />}
                 {page === 'profile' && <ProfilePage />}
                 {page === 'for-you' && <ForYouPage />}
+                {page === 'applications' && <ApplicationsPage />}
             </main>
             {showOnboarding && <OnboardingModal />}
         </div>

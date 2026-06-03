@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { FilterState } from '../types';
 
-type Page = 'auth' | 'home' | 'favorites' | 'profile' | 'place' | 'search' | 'for-you';
+type Page = 'auth' | 'home' | 'favorites' | 'profile' | 'place' | 'search' | 'for-you' | 'applications';
 
 interface RouterContextType {
   page: Page;

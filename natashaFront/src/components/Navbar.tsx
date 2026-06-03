@@ -35,12 +35,31 @@ export default function Navbar() {
 
   const goToHome = () => {
     setSearchQuery('');
-
     navigate('home');
   };
 
   const goToForYou = () => {
     navigate('for-you');
+  };
+
+  const goToApplications = () => {
+    navigate('applications');
+  };
+
+  const goToProfile = () => {
+    setShowUserMenu(false);
+    navigate('profile');
+  };
+
+  const goToFavorites = () => {
+    setShowUserMenu(false);
+    navigate('favorites');
+  };
+
+  const handleLogout = () => {
+    setShowUserMenu(false);
+    logout();
+    navigate('auth');
   };
 
   return (
@@ -108,6 +127,8 @@ export default function Navbar() {
               >
                 <span className="nav-icon">✨</span> Для вас
               </button>
+
+
             </div>
           </div>
 
@@ -129,20 +150,23 @@ export default function Navbar() {
                 <div className="user-menu-wrap" ref={userMenuRef}>
                   <button className="avatar-btn" onClick={() => setShowUserMenu(!showUserMenu)}>
                     <div className="avatar-circle">
-                      {user.nickname.charAt(0).toUpperCase()}
+                      {user.nickname?.charAt(0).toUpperCase() || '?'}
                     </div>
                   </button>
                   {showUserMenu && (
                       <div className="user-dropdown">
                         <div className="dropdown-header">{user.nickname}</div>
-                        <button className="dropdown-item" onClick={() => { navigate('profile'); setShowUserMenu(false); }}>
+                        <button className="dropdown-item" onClick={goToProfile}>
                           👤 Профиль
                         </button>
-                        <button className="dropdown-item" onClick={() => { navigate('favorites'); setShowUserMenu(false); }}>
+                        <button className="dropdown-item" onClick={goToFavorites}>
                           ❤️ Избранное
                         </button>
+                        <button className="dropdown-item" onClick={goToApplications}>
+                          📋 Заявки
+                        </button>
                         <div className="dropdown-divider" />
-                        <button className="dropdown-item danger" onClick={() => { logout(); navigate('auth'); setShowUserMenu(false); }}>
+                        <button className="dropdown-item danger" onClick={handleLogout}>
                           Выйти
                         </button>
                       </div>

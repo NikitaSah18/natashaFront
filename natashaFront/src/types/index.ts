@@ -40,3 +40,17 @@ export interface FilterState {
   geography: string[];
   sortByRating: 'asc' | 'desc' | null;
 }
+
+export interface Application {
+  id: string;
+  name: string;
+  description: string;
+  country: string;
+  city: string;
+  category: string;
+  photoPreview?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+  userId: string;
+  userNickname: string;
+}
