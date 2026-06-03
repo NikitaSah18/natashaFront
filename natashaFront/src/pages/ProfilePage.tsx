@@ -15,6 +15,20 @@ export default function ProfilePage() {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
 
+    // Состояния для формы подачи заявки
+    const [showApplicationForm, setShowApplicationForm] = useState(false);
+    const [applicationData, setApplicationData] = useState({
+        name: '',
+        description: '',
+        country: '',
+        city: '',
+        category: '',
+        photo: null as File | null,
+        photoPreview: ''
+    });
+    const [applicationError, setApplicationError] = useState('');
+    const [applicationSuccess, setApplicationSuccess] = useState(false);
+
     if (!user) return null;
 
     const visitedPlacesObjects = visitedPlaces
@@ -57,6 +71,73 @@ export default function ProfilePage() {
         setEditing(false);
     };
 
+    // Обработчики для формы заявки
+    const handleApplicationChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        setApplicationData({
+            ...applicationData,
+            [e.target.name]: e.target.value
+        });
+        setApplicationError('');
+    };
+
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                setApplicationError('Фото не должно превышать 5MB');
+                return;
+            }
+            if (!file.type.startsWith('image/')) {
+                setApplicationError('Загрузите изображение');
+                return;
+            }
+            setApplicationData({
+                ...applicationData,
+                photo: file,
+                photoPreview: URL.createObjectURL(file)
+            });
+        }
+    };
+
+    const handleSubmitApplication = (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (!applicationData.name.trim()) {
+            setApplicationError('Введите название достопримечательности');
+            return;
+        }
+        if (!applicationData.country.trim()) {
+            setApplicationError('Введите страну');
+            return;
+        }
+        if (!applicationData.city.trim()) {
+            setApplicationError('Введите город');
+            return;
+        }
+        if (!applicationData.description.trim()) {
+            setApplicationError('Введите описание');
+            return;
+        }
+
+        // Здесь можно отправить данные на сервер
+        console.log('Заявка отправлена:', applicationData);
+
+        setApplicationSuccess(true);
+        setTimeout(() => {
+            setShowApplicationForm(false);
+            setApplicationSuccess(false);
+            setApplicationData({
+                name: '',
+                description: '',
+                country: '',
+                city: '',
+                category: '',
+                photo: null,
+                photoPreview: ''
+            });
+        }, 2000);
+    };
+
     return (
         <div className="page profile-page">
             <div className="profile-header">
@@ -92,6 +173,159 @@ export default function ProfilePage() {
                     <span className="visited-count">({visitedPlacesObjects.length} мест)</span>
                 </h2>
                 <WorldMap visitedPlaces={visitedPlacesObjects} />
+            </div>
+
+            {/* Форма подачи заявки */}
+            <div className="application-section">
+                {!showApplicationForm ? (
+                    <button
+                        className="btn-application"
+                        onClick={() => setShowApplicationForm(true)}
+                    >
+                        📝 Подать заявку на достопримечательность
+                    </button>
+                ) : (
+                    <div className="application-form">
+                        <div className="form-header">
+                            <h3>📝 Добавить достопримечательность</h3>
+                            <button
+                                className="close-form"
+                                onClick={() => {
+                                    setShowApplicationForm(false);
+                                    setApplicationError('');
+                                    setApplicationData({
+                                        name: '',
+                                        description: '',
+                                        country: '',
+                                        city: '',
+                                        category: '',
+                                        photo: null,
+                                        photoPreview: ''
+                                    });
+                                }}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {applicationSuccess ? (
+                            <div className="success-message">
+                                ✅ Заявка успешно отправлена! Модератор рассмотрит её в ближайшее время.
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSubmitApplication}>
+                                <div className="form-group">
+                                    <label>Название *</label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={applicationData.name}
+                                        onChange={handleApplicationChange}
+                                        placeholder="Например: Эйфелева башня"
+                                    />
+                                </div>
+
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Страна *</label>
+                                        <input
+                                            type="text"
+                                            name="country"
+                                            value={applicationData.country}
+                                            onChange={handleApplicationChange}
+                                            placeholder="Франция"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Город *</label>
+                                        <input
+                                            type="text"
+                                            name="city"
+                                            value={applicationData.city}
+                                            onChange={handleApplicationChange}
+                                            placeholder="Париж"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Категория</label>
+                                    <select
+                                        name="category"
+                                        value={applicationData.category}
+                                        onChange={handleApplicationChange}
+                                    >
+                                        <option value="">Выберите категорию</option>
+                                        <option value="cultural">Культурный туризм</option>
+                                        <option value="nature">Природный туризм</option>
+                                        <option value="sport">Спортивный туризм</option>
+                                        <option value="beach">Пляжный туризм</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Описание *</label>
+                                    <textarea
+                                        name="description"
+                                        value={applicationData.description}
+                                        onChange={handleApplicationChange}
+                                        placeholder="Расскажите об этом месте..."
+                                        rows={4}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Фото (не обязательно)</label>
+                                    <div className="photo-upload">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handlePhotoChange}
+                                            id="photo-upload"
+                                            style={{ display: 'none' }}
+                                        />
+                                        {applicationData.photoPreview ? (
+                                            <div className="photo-preview">
+                                                <img src={applicationData.photoPreview} alt="Preview" />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setApplicationData({
+                                                        ...applicationData,
+                                                        photo: null,
+                                                        photoPreview: ''
+                                                    })}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <label htmlFor="photo-upload" className="upload-label">
+                                                📸 Загрузить фото
+                                            </label>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {applicationError && (
+                                    <div className="error-message">{applicationError}</div>
+                                )}
+
+                                <div className="form-actions">
+                                    <button type="submit" className="btn-primary">
+                                        Отправить заявку
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-secondary"
+                                        onClick={() => setShowApplicationForm(false)}
+                                    >
+                                        Отмена
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                    </div>
+                )}
             </div>
 
             <div className="profile-actions">
