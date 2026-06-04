@@ -4,16 +4,26 @@ import { useAuth } from '../context/AuthContext';
 import { PLACES } from '../data/mockData';
 import PlaceCard from '../components/PlaceCard';
 
+interface Review {
+    id: string;
+    nickname: string;
+    rating: number;
+    text: string;
+    date: string;
+}
+
 export default function PlacePage() {
     const { params, navigate } = useRouter();
     const { favorites, toggleFavorite, visitedPlaces, toggleVisited, user } = useAuth();
     const [reviewText, setReviewText] = useState('');
     const [reviewRating, setReviewRating] = useState(5);
     const [showAll, setShowAll] = useState(false);
-    const [reviews, setReviews] = useState(() => {
+    const [reviews, setReviews] = useState<Review[]>(() => {
         const place = PLACES.find((p) => p.id === params.placeId);
         return place?.reviews || [];
     });
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [reviewToDelete, setReviewToDelete] = useState<Review | null>(null);
 
     const place = PLACES.find((p) => p.id === params.placeId);
     if (!place) return <div className="page"><p>Место не найдено</p></div>;
@@ -41,12 +51,36 @@ export default function PlacePage() {
         setReviewText('');
         setReviewRating(5);
 
-        // Показываем уведомление
         const notification = document.createElement('div');
         notification.className = 'review-notification';
         notification.textContent = '✅ Отзыв добавлен!';
         document.body.appendChild(notification);
         setTimeout(() => notification.remove(), 2000);
+    };
+
+    const openDeleteModal = (review: Review) => {
+        setReviewToDelete(review);
+        setShowDeleteModal(true);
+    };
+
+    const handleDeleteReview = () => {
+        if (reviewToDelete) {
+            const updatedReviews = reviews.filter(r => r.id !== reviewToDelete.id);
+            setReviews(updatedReviews);
+
+            const notification = document.createElement('div');
+            notification.className = 'review-notification';
+            notification.textContent = '🗑️ Отзыв удалён';
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 2000);
+        }
+        setShowDeleteModal(false);
+        setReviewToDelete(null);
+    };
+
+    const closeModal = () => {
+        setShowDeleteModal(false);
+        setReviewToDelete(null);
     };
 
     return (
@@ -93,13 +127,22 @@ export default function PlacePage() {
                 <h3>Отзывы ({reviews.length})</h3>
                 {displayedReviews.map((rev) => (
                     <div key={rev.id} className="review-card">
-                        <div className="rev-header">
-                            <div className="rev-avatar">{rev.nickname.charAt(0).toUpperCase()}</div>
-                            <div className="rev-meta">
-                                <span className="rev-nick">{rev.nickname}</span>
-                                <span className="rev-rating">⭐ {rev.rating}</span>
+                        <div className="review-header-with-delete">
+                            <div className="rev-header">
+                                <div className="rev-avatar">{rev.nickname.charAt(0).toUpperCase()}</div>
+                                <div className="rev-meta">
+                                    <span className="rev-nick">{rev.nickname}</span>
+                                    <span className="rev-rating">⭐ {rev.rating}</span>
+                                </div>
+                                <span className="rev-date">{rev.date}</span>
                             </div>
-                            <span className="rev-date">{rev.date}</span>
+                            <button
+                                className="delete-review-btn"
+                                onClick={() => openDeleteModal(rev)}
+                                title="Удалить отзыв"
+                            >
+                                🗑️
+                            </button>
                         </div>
                         <p className="rev-text">{rev.text}</p>
                     </div>
@@ -145,6 +188,22 @@ export default function PlacePage() {
                     ))}
                 </div>
             </div>
+
+            {/* Модальное окно подтверждения удаления */}
+            {showDeleteModal && reviewToDelete && (
+                <div className="modal-overlay" onClick={closeModal}>
+                    <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="delete-modal-icon">🗑️</div>
+                        <h3>Удалить отзыв?</h3>
+                        <p>Вы уверены, что хотите удалить отзыв от <strong>{reviewToDelete.nickname}</strong>?</p>
+                        <p className="delete-modal-text">"{reviewToDelete.text.substring(0, 100)}..."</p>
+                        <div className="delete-modal-actions">
+                            <button className="btn-cancel" onClick={closeModal}>Отмена</button>
+                            <button className="btn-confirm-delete" onClick={handleDeleteReview}>Да, удалить</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

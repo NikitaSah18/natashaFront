@@ -1,186 +1,294 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
-import { CATEGORIES, SUB_CATEGORIES } from '../data/mockData';
+import { Application } from '../types';
 
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const { navigate, setFilters, filters, searchQuery, setSearchQuery, page } = useRouter();
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showCategorySidebar, setShowCategorySidebar] = useState(false);
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
+export default function ApplicationsPage() {
+  const { user } = useAuth();
+  const { navigate } = useRouter();
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [selectedApp, setSelectedApp] = useState<Application | null>(null);
 
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
-        setShowUserMenu(false);
-      }
+  // Демо-заявки для примера
+  const demoApplications: Application[] = [
+    {
+      id: 'demo-1',
+      name: 'Эйфелева башня',
+      description: 'Знаменитая металлическая башня в Париже, символ Франции. Построена в 1889 году. Высота 330 метров. Одна из самых посещаемых достопримечательностей мира.',
+      country: 'Франция',
+      city: 'Париж',
+      category: 'cultural',
+      photoPreview: '',
+      status: 'pending',
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-1',
+      userNickname: 'paris_lover'
+    },
+    {
+      id: 'demo-2',
+      name: 'Статуя Свободы',
+      description: 'Монументальная статуя на острове Свободы в Нью-Йоркской гавани. Подарок от Франции к 100-летию Декларации независимости США.',
+      country: 'США',
+      city: 'Нью-Йорк',
+      category: 'cultural',
+      photoPreview: '',
+      status: 'approved',
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-2',
+      userNickname: 'nyc_traveler'
+    },
+    {
+      id: 'demo-3',
+      name: 'Гора Килиманджаро',
+      description: 'Высочайшая гора Африки (5895 м). Находится на северо-востоке Танзании. Популярное место для треккинга и альпинизма.',
+      country: 'Танзания',
+      city: 'Аруша',
+      category: 'nature',
+      photoPreview: '',
+      status: 'pending',
+      createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-3',
+      userNickname: 'adventurer'
+    },
+    {
+      id: 'demo-4',
+      name: 'Водопад Анхель',
+      description: 'Самый высокий водопад в мире (979 м). Находится в тропических лесах Венесуэлы. Внесён в список Всемирного наследия ЮНЕСКО.',
+      country: 'Венесуэла',
+      city: 'Канайма',
+      category: 'nature',
+      photoPreview: '',
+      status: 'rejected',
+      createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-4',
+      userNickname: 'nature_lover'
+    },
+    {
+      id: 'demo-5',
+      name: 'Храм Неба',
+      description: 'Храмовый комплекс в центре Пекина, построенный в 1420 году. Использовался для жертвоприношений и молитв о богатом урожае.',
+      country: 'Китай',
+      city: 'Пекин',
+      category: 'cultural',
+      photoPreview: '',
+      status: 'pending',
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-5',
+      userNickname: 'china_explorer'
+    },
+    {
+      id: 'demo-6',
+      name: 'Сиднейский оперный театр',
+      description: 'Сиднейский оперный театр — одно из самых узнаваемых зданий мира. Символ Австралии и шедевр архитектуры XX века.',
+      country: 'Австралия',
+      city: 'Сидней',
+      category: 'cultural',
+      photoPreview: '',
+      status: 'approved',
+      createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-6',
+      userNickname: 'aussie_traveler'
+    },
+    {
+      id: 'demo-7',
+      name: 'Северное сияние',
+      description: 'Уникальное природное явление на севере Норвегии. Лучшее время для наблюдения — с сентября по март.',
+      country: 'Норвегия',
+      city: 'Тромсё',
+      category: 'nature',
+      photoPreview: '',
+      status: 'pending',
+      createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-7',
+      userNickname: 'aurora_hunter'
+    },
+    {
+      id: 'demo-8',
+      name: 'Собор Василия Блаженного',
+      description: 'Знаменитый собор на Красной площади в Москве. Построен в 1555–1561 годах. Является символом русской архитектуры.',
+      country: 'Россия',
+      city: 'Москва',
+      category: 'cultural',
+      photoPreview: '',
+      status: 'approved',
+      createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+      userId: 'demo-user-8',
+      userNickname: 'russia_lover'
     }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+  ];
+
+  // Загружаем заявки из localStorage или используем демо-заявки
+  useEffect(() => {
+    const saved = localStorage.getItem('place_applications');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.length > 0) {
+        setApplications(parsed);
+      } else {
+        setApplications(demoApplications);
+        localStorage.setItem('place_applications', JSON.stringify(demoApplications));
+      }
+    } else {
+      setApplications(demoApplications);
+      localStorage.setItem('place_applications', JSON.stringify(demoApplications));
+    }
   }, []);
 
-  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && searchQuery.trim()) {
-      navigate('search');
+  // Сохраняем заявки в localStorage
+  const saveApplications = (newApps: Application[]) => {
+    setApplications(newApps);
+    localStorage.setItem('place_applications', JSON.stringify(newApps));
+  };
+
+  const handleApprove = (id: string) => {
+    const updated = applications.map(app =>
+        app.id === id ? { ...app, status: 'approved' as const } : app
+    );
+    saveApplications(updated);
+    setSelectedApp(null);
+  };
+
+  const handleReject = (id: string) => {
+    const updated = applications.map(app =>
+        app.id === id ? { ...app, status: 'rejected' as const } : app
+    );
+    saveApplications(updated);
+    setSelectedApp(null);
+  };
+
+  const filteredApps = applications.filter(app =>
+      filter === 'all' ? true : app.status === filter
+  );
+
+  const getCategoryName = (category: string) => {
+    switch (category) {
+      case 'cultural': return '🏛️ Культурный';
+      case 'nature': return '🌿 Природный';
+      case 'sport': return '⚽ Спортивный';
+      case 'beach': return '🏖️ Пляжный';
+      default: return category;
     }
   };
 
-  const handleSubCategorySelect = (categoryId: string, subId: string) => {
-    setFilters({ ...filters, category: categoryId, subCategory: subId });
-    setShowCategorySidebar(false);
-    navigate('search');
-  };
-
-  const goToHome = () => {
-    setSearchQuery('');
-    navigate('home');
-  };
-
-  const goToForYou = () => {
-    navigate('for-you');
-  };
-
-  const goToApplications = () => {
-    navigate('applications');
-  };
-
-  const goToProfile = () => {
-    setShowUserMenu(false);
-    navigate('profile');
-  };
-
-  const goToFavorites = () => {
-    setShowUserMenu(false);
-    navigate('favorites');
-  };
-
-  const handleLogout = () => {
-    setShowUserMenu(false);
-    logout();
-    navigate('auth');
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'pending': return <span className="status-badge pending">⏳ На рассмотрении</span>;
+      case 'approved': return <span className="status-badge approved">✅ Одобрено</span>;
+      case 'rejected': return <span className="status-badge rejected">❌ Отклонено</span>;
+      default: return null;
+    }
   };
 
   return (
-      <>
-        {/* Category sidebar overlay */}
-        {showCategorySidebar && (
-            <div className="sidebar-overlay" onClick={() => setShowCategorySidebar(false)}>
-              <div className="category-sidebar" onClick={(e) => e.stopPropagation()}>
-                <div className="sidebar-inner">
-                  <div className="cat-list">
-                    {CATEGORIES.map((cat) => (
-                        <div
-                            key={cat.id}
-                            className={`cat-item ${hoveredCategory === cat.id ? 'active' : ''}`}
-                            onMouseEnter={() => setHoveredCategory(cat.id)}
-                            onClick={() => {
-                              if (!SUB_CATEGORIES[cat.id]) {
-                                setFilters({ ...filters, category: cat.id, subCategory: null });
-                                setShowCategorySidebar(false);
-                                navigate('search');
-                              }
-                            }}
-                        >
-                          {cat.label}
-                        </div>
-                    ))}
+      <div className="page applications-page">
+        <div className="page-header">
+          <h1 className="page-title">📋 Заявки на добавление достопримечательностей</h1>
+          <button className="back-btn" onClick={() => navigate('home')}>← Назад</button>
+        </div>
+
+        <div className="applications-filters">
+          <button
+              className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
+              onClick={() => setFilter('all')}
+          >
+            Все ({applications.length})
+          </button>
+          <button
+              className={`filter-btn ${filter === 'pending' ? 'active' : ''}`}
+              onClick={() => setFilter('pending')}
+          >
+            ⏳ На рассмотрении ({applications.filter(a => a.status === 'pending').length})
+          </button>
+          <button
+              className={`filter-btn ${filter === 'approved' ? 'active' : ''}`}
+              onClick={() => setFilter('approved')}
+          >
+            ✅ Одобренные ({applications.filter(a => a.status === 'approved').length})
+          </button>
+          <button
+              className={`filter-btn ${filter === 'rejected' ? 'active' : ''}`}
+              onClick={() => setFilter('rejected')}
+          >
+            ❌ Отклоненные ({applications.filter(a => a.status === 'rejected').length})
+          </button>
+        </div>
+
+        <div className="applications-grid">
+          {filteredApps.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-icon">📭</div>
+                <p>Нет заявок</p>
+              </div>
+          ) : (
+              filteredApps.map(app => (
+                  <div key={app.id} className="application-card" onClick={() => setSelectedApp(app)}>
+                    <div className="app-header">
+                      <h3>{app.name}</h3>
+                      {getStatusBadge(app.status)}
+                    </div>
+                    <div className="app-location">
+                      📍 {app.country}, {app.city}
+                    </div>
+                    <div className="app-description">
+                      {app.description.length > 100
+                          ? app.description.substring(0, 100) + '...'
+                          : app.description}
+                    </div>
+                    <div className="app-meta">
+                      <span>👤 {app.userNickname}</span>
+                      <span>📅 {new Date(app.createdAt).toLocaleDateString('ru-RU')}</span>
+                    </div>
                   </div>
-                  {hoveredCategory && SUB_CATEGORIES[hoveredCategory] && (
-                      <div className="subcat-list">
-                        {SUB_CATEGORIES[hoveredCategory].map((sub) => (
-                            <div
-                                key={sub.id}
-                                className="subcat-item"
-                                onClick={() => handleSubCategorySelect(hoveredCategory, sub.id)}
-                            >
-                              {sub.label}
-                            </div>
-                        ))}
-                      </div>
-                  )}
+              ))
+          )}
+        </div>
+
+        {/* Модальное окно с деталями заявки */}
+        {selectedApp && (
+            <div className="modal-overlay" onClick={() => setSelectedApp(null)}>
+              <div className="modal-content applications-modal" onClick={(e) => e.stopPropagation()}>
+                <button className="modal-close" onClick={() => setSelectedApp(null)}>✕</button>
+                <h2>{selectedApp.name}</h2>
+                <div className="modal-details">
+                  <div className="detail-row">
+                    <span className="detail-label">📍 Страна:</span>
+                    <span className="detail-value">{selectedApp.country}</span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">🏙️ Город:</span>
+                    <span className="detail-value">{selectedApp.city}</span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">📂 Категория:</span>
+                    <span className="detail-value">{getCategoryName(selectedApp.category)}</span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">👤 Заявитель:</span>
+                    <span className="detail-value">{selectedApp.userNickname}</span>
+                  </div>
+                  <div className="detail-row">
+                    <span className="detail-label">📅 Дата:</span>
+                    <span className="detail-value">{new Date(selectedApp.createdAt).toLocaleString('ru-RU')}</span>
+                  </div>
+                  <div className="detail-description">
+                    <span className="detail-label">📝 Описание:</span>
+                    <p className="full-description">{selectedApp.description}</p>
+                  </div>
                 </div>
+                {selectedApp.status === 'pending' && (
+                    <div className="modal-actions">
+                      <button className="btn-approve" onClick={() => handleApprove(selectedApp.id)}>
+                        ✅ Одобрить
+                      </button>
+                      <button className="btn-reject" onClick={() => handleReject(selectedApp.id)}>
+                        ❌ Отклонить
+                      </button>
+                    </div>
+                )}
               </div>
             </div>
         )}
-
-        <nav className="navbar">
-          <div className="navbar-left">
-            <div className="nav-buttons-group">
-              <button className="btn-categories" onClick={() => setShowCategorySidebar(!showCategorySidebar)}>
-                <span className="cat-icon">≡</span> Категории
-              </button>
-
-              <button
-                  className={`btn-nav ${page === 'home' ? 'active' : ''}`}
-                  onClick={goToHome}
-                  title="На главную"
-              >
-                <span className="nav-icon">🏠</span> Главная
-              </button>
-
-              <button
-                  className={`btn-nav ${page === 'for-you' ? 'active' : ''}`}
-                  onClick={goToForYou}
-                  title="Для вас"
-              >
-                <span className="nav-icon">✨</span> Для вас
-              </button>
-
-
-            </div>
-          </div>
-
-          <div className="navbar-center">
-            <div className="search-wrap">
-              <span className="search-icon">🔍</span>
-              <input
-                  className="search-input"
-                  placeholder="Поиск"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={handleSearch}
-              />
-            </div>
-          </div>
-
-          <div className="navbar-right">
-            {user ? (
-                <div className="user-menu-wrap" ref={userMenuRef}>
-                  <button className="avatar-btn" onClick={() => setShowUserMenu(!showUserMenu)}>
-                    <div className="avatar-circle">
-                      {user.nickname?.charAt(0).toUpperCase() || '?'}
-                    </div>
-                  </button>
-                  {showUserMenu && (
-                      <div className="user-dropdown">
-                        <div className="dropdown-header">{user.nickname}</div>
-                        <button className="dropdown-item" onClick={goToProfile}>
-                          👤 Профиль
-                        </button>
-                        <button className="dropdown-item" onClick={goToFavorites}>
-                          ❤️ Избранное
-                        </button>
-                        <button className="dropdown-item" onClick={goToApplications}>
-                          📋 Заявки
-                        </button>
-                        <div className="dropdown-divider" />
-                        <button className="dropdown-item danger" onClick={handleLogout}>
-                          Выйти
-                        </button>
-                      </div>
-                  )}
-                </div>
-            ) : (
-                <div className="auth-links">
-                  <button className="link-btn" onClick={() => navigate('auth')}>Вход</button>
-                  <span className="sep">·</span>
-                  <button className="link-btn" onClick={() => navigate('auth')}>Регистрация</button>
-                </div>
-            )}
-          </div>
-        </nav>
-      </>
+      </div>
   );
 }
