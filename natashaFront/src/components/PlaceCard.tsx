@@ -11,18 +11,29 @@ interface Props {
 }
 
 export default function PlaceCard({ place, size = 'normal' }: Props) {
-  const { favorites, toggleFavorite, visitedPlaces } = useAuth();
+  const { favorites, dislikes, toggleFavorite, toggleDislike, visitedPlaces } = useAuth();
   const { navigate } = useRouter();
   const [imgState, setImgState] = useState<'loading' | 'loaded' | 'error'>('loading');
 
-  const isFav     = favorites.includes(place.id);
+  const isFav = favorites.includes(place.id);
+  const isDisliked = dislikes.includes(place.id);
   const isVisited = visitedPlaces.includes(place.id);
-  const photoUrl  = getPlacePhoto(place.name);
-  const fallback  = getPlaceFallback(place.name);
+  const photoUrl = getPlacePhoto(place.name);
+  const fallback = getPlaceFallback(place.name);
 
   const catLabel = CATEGORIES.find(c => place.categories.includes(c.id))?.label || '';
   const subLabel = Object.values(SUB_CATEGORIES).flat()
       .find(s => place.subCategories.includes(s.id))?.label || '';
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleFavorite(place.id);
+  };
+
+  const handleDislikeClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    toggleDislike(place.id);
+  };
 
   return (
       <div
@@ -31,7 +42,7 @@ export default function PlaceCard({ place, size = 'normal' }: Props) {
       >
         <div
             className="card-photo"
-            style={{ background: imgState === 'error' ? fallback : '#e8e8e8' }}
+            style={{background: imgState === 'error' ? fallback : '#e8e8e8'}}
         >
           {imgState !== 'error' && (
               <img
@@ -39,19 +50,30 @@ export default function PlaceCard({ place, size = 'normal' }: Props) {
                   alt={place.name}
                   onLoad={() => setImgState('loaded')}
                   onError={() => setImgState('error')}
-                  style={{ opacity: imgState === 'loaded' ? 1 : 0 }}
+                  style={{opacity: imgState === 'loaded' ? 1 : 0}}
               />
           )}
-          {imgState === 'loading' && <div className="photo-skeleton" />}
-          <div className="card-photo-overlay" />
+          {imgState === 'loading' && <div className="photo-skeleton"/>}
+          <div className="card-photo-overlay"/>
           <div className="card-photo-label">{place.name}</div>
-          <button
-              className={`fav-btn ${isFav ? 'active' : ''}`}
-              onClick={(e) => { e.stopPropagation(); toggleFavorite(place.id); }}
-              title={isFav ? 'Убрать из избранного' : 'В избранное'}
-          >
-            {isFav ? '♥' : '♡'}
-          </button>
+
+          <div className="card-buttons">
+            <button
+                className={`card-btn fav-btn-card ${isFav ? 'active' : ''}`}
+                onClick={handleFavoriteClick}
+                title={isFav ? 'Убрать из избранного' : 'В избранное'}
+            >
+              {isFav ? '♥' : '♡'}
+            </button>
+            <button
+                className={`card-btn dislike-btn-card ${isDisliked ? 'active' : ''}`}
+                onClick={handleDislikeClick}
+                title={isDisliked ? 'Убрать дизлайк' : 'Не нравится'}
+            >
+              {isDisliked ? '💔' : '🖤'}
+            </button>
+          </div>
+
           {isVisited && <div className="visited-badge">✓ Был тут</div>}
         </div>
 

@@ -9,6 +9,8 @@ interface AuthContextType {
   updateUser: (updates: Partial<User>) => void;
   favorites: string[];
   toggleFavorite: (placeId: string) => void;
+  dislikes: string[];
+  toggleDislike: (placeId: string) => void;
   visitedPlaces: string[];
   toggleVisited: (placeId: string) => void;
   showOnboarding: boolean;
@@ -34,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [users, setUsers] = useState<any[]>(MOCK_USERS);
   const [favorites, setFavorites] = useState<string[]>(['place-0', 'place-3', 'place-7']);
+  const [dislikes, setDislikes] = useState<string[]>([]);
   const [visitedPlaces, setVisitedPlaces] = useState<string[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
@@ -65,7 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
-  const logout = () => setUser(null);
+  const logout = () => {
+    setUser(null);
+    // Не сбрасываем favorites/dislikes при выходе, чтобы сохранить для следующего входа
+  };
 
   const updateUser = (updates: Partial<User>) => {
     setUser((prev) => prev ? { ...prev, ...updates } : null);
@@ -73,25 +79,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const toggleFavorite = (placeId: string) => {
     setFavorites((prev) =>
-      prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
+        prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
+    );
+  };
+
+  const toggleDislike = (placeId: string) => {
+    setDislikes((prev) =>
+        prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
     );
   };
 
   const toggleVisited = (placeId: string) => {
     setVisitedPlaces((prev) =>
-      prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
+        prev.includes(placeId) ? prev.filter((id) => id !== placeId) : [...prev, placeId]
     );
   };
 
   return (
-    <AuthContext.Provider value={{
-      user, login, register, logout, updateUser,
-      favorites, toggleFavorite,
-      visitedPlaces, toggleVisited,
-      showOnboarding, setShowOnboarding,
-    }}>
-      {children}
-    </AuthContext.Provider>
+      <AuthContext.Provider value={{
+        user,
+        login,
+        register,
+        logout,
+        updateUser,
+        favorites,
+        toggleFavorite,
+        dislikes,
+        toggleDislike,
+        visitedPlaces,
+        toggleVisited,
+        showOnboarding,
+        setShowOnboarding,
+      }}>
+        {children}
+      </AuthContext.Provider>
   );
 }
 

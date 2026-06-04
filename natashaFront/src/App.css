@@ -2383,11 +2383,7 @@ body {
   }
 }
 
-/* =====================================================
-   REAL PHOTO CARDS — upgrade
-   ===================================================== */
 
-/* Card photo container with real image */
 .place-card .card-photo {
   position: relative;
   height: 200px;
@@ -2513,9 +2509,7 @@ body {
   border: 1px solid rgba(74,155,111,0.2);
 }
 
-/* =====================================================
-   PLACE PAGE — hero photo
-   ===================================================== */
+
 .place-hero-img {
   position: relative;
   width: 100%;
@@ -2606,3 +2600,54 @@ body {
 
 /* Remove old place-title (now inside hero overlay) */
 .place-page .place-title { display: none; }
+
+
+/* Только для кнопок на карточке */
+.place-card .card-buttons {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.place-card .card-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.92);
+  border: none;
+  font-size: 17px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  backdrop-filter: blur(4px);
+  color: #aaa;
+}
+
+.place-card .card-btn:hover {
+  transform: scale(1.12);
+}
+
+.place-card .fav-btn-card.active {
+  background: #ff4757;
+  color: white;
+}
+
+.place-card .fav-btn-card:hover:not(.active) {
+  color: #e05555;
+}
+
+.place-card .dislike-btn-card.active {
+  background: #333;
+  color: white;
+}
+
+.place-card .dislike-btn-card:hover:not(.active) {
+  color: #333;
+}
+
