@@ -32,6 +32,7 @@ export interface Review {
   rating: number;
   text: string;
   date: string;
+  photos?: string[];   // ← новые поля
 }
 
 export interface FilterState {
